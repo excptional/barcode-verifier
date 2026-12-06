@@ -276,10 +276,29 @@ erDiagram
     BATCHES ||--o{ SESSIONS : "scanned in"
     SESSIONS ||--o{ SCAN_EVENTS : records
 
-    BATCHES { long id PK; string name; long createdAt; int codeCount }
-    VALID_CODES { long batchId PK; string value PK }
-    SESSIONS { long id PK; long batchId; long startedAt; long endedAt }
-    SCAN_EVENTS { long id PK; long sessionId; string value; string status; long timestamp }
+    BATCHES {
+        long id PK
+        string name
+        long createdAt
+        int codeCount
+    }
+    VALID_CODES {
+        long batchId PK
+        string value PK
+    }
+    SESSIONS {
+        long id PK
+        long batchId
+        long startedAt
+        long endedAt
+    }
+    SCAN_EVENTS {
+        long id PK
+        long sessionId
+        string value
+        string status
+        long timestamp
+    }
 ```
 
 A scan event is written the first time a code gets a status in a session, and again if its status
