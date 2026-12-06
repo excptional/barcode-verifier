@@ -73,7 +73,7 @@ One hint is shown at a time, in priority order:
 | 9 | Try rotating the phone or moving closer | No code seen for 4.5 s |
 
 ### Other features
-- Batch management: import, list, delete. A demo batch is installed on first launch.
+- Batch management: import via text/CSV, list, delete batches and view history.
 - Live counters: in view / verified / invalid / duplicate / expired.
 - Haptic and sound feedback, rate-limited so many new codes do not buzz repeatedly.
 - Torch toggle, tap-to-focus and pinch-to-zoom (CameraX defaults).
@@ -367,8 +367,7 @@ All values are starting guesses. Tune them on your own packaging and phones, usi
 1. File > Open, and select this folder. Let Gradle sync finish (the first sync downloads
    dependencies).
 2. Connect the phone and run the `app` configuration. Grant the camera permission.
-3. Open the bundled **Sample batch (demo)**, tap **Scan**, and point the phone at a test sheet
-   (see below), shown on a screen or printed.
+3. Create or import a batch with valid codes, tap **Scan**, and point the phone at your test barcodes (such as printed test sheets or product packages).
 
 Command-line build:
 
@@ -395,23 +394,15 @@ Command-line build:
 
 Run them with `./gradlew :app:testDebugUnitTest`.
 
-### 9.2 Test sheets for the phone
+### 9.2 Testing on device
 
-Each sheet has a matching import list. Import the list first, then scan the sheet.
-
-| Sheet | Import list | Contents |
-|---|---|---|
-| `SampleCodes/test_sheet.png` | bundled "Sample batch (demo)" | QR codes: valid, expired, invalid and a duplicate pair |
-| `test_sheet_2_barcodes.png` | `batch2_codes.txt` | Code 128, EAN-13 and GS1 DataMatrix: valid, invalid, expired and a duplicate pair |
-| `test_sheet_3_long_horizontal.png` | `batch3_codes.txt` | Long horizontal Code 128 (25 characters) |
-| `test_sheet_4_wide_gaps.png` | `batch4_codes.txt` | Long Code 128 with large gaps between codes |
+Import a list of valid codes (text or CSV, one code per line) into a new batch, open the batch, tap **Scan**, and point the phone at your test barcodes or product packages.
 
 Expected results: valid = green tick, not in list = red cross, same code twice in one frame = amber
 "!", expired GS1 = amber clock.
 
 Tips: turn screen brightness up, avoid reflections, start at 20-30 cm, and test on the real
-packaging as early as possible. The long Code 128 sheets are deliberately demanding (see
-[Known limitations](#12-known-limitations)).
+packaging as early as possible.
 
 ---
 
@@ -517,7 +508,5 @@ BarcodeVerifier/
       OverlayCanvas.kt          Outlines and status badges
       BatchListScreen.kt        Batches, import, delete, settings dialog
       SummaryScreen.kt          Session summary and CSV export
-  app/src/main/assets/sample_batch.csv   Demo batch (50 codes)
   app/src/test/java/.../DomainTests.kt   19 unit tests
-  SampleCodes/                          Printable test sheet and notes
 ```
