@@ -5,10 +5,13 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,17 +19,49 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.barcodeverifier.data.AppThemeMode
 import com.example.barcodeverifier.data.SessionSummary
-import com.example.barcodeverifier.ui.BatchListScreen
+import com.example.barcodeverifier.ui.AuthScreen
+import com.example.barcodeverifier.ui.HomeScreen
+import com.example.barcodeverifier.ui.MessageComposerScreen
+import com.example.barcodeverifier.ui.SearchOrderScreen as OrderSearchScreen
+import com.example.barcodeverifier.ui.ScanHistoryScreen
 import com.example.barcodeverifier.ui.ScanScreen
+import com.example.barcodeverifier.ui.SettingsScreen
 import com.example.barcodeverifier.ui.SummaryScreen
+import kotlinx.coroutines.launch
 
 sealed interface Screen {
-    data object Batches : Screen
-    /** [token] makes every visit a fresh scan session. */
+    data object Home : Screen
+    data object OrderSearch : Screen
     data class Scan(val batchId: Long, val token: Long) : Screen
     data class Summary(val summary: SessionSummary) : Screen
+    data object History : Screen
+    data object Settings : Screen
+    data class MessageComposer(val sessionId: Long, val shipperName: String, val shipperCompany: String, val initialMessage: String) : Screen
 }
+
+private val modernTypography = Typography(
+    displayLarge = TextStyle(fontFamily = FontFamily.Default),
+    displayMedium = TextStyle(fontFamily = FontFamily.Default),
+    displaySmall = TextStyle(fontFamily = FontFamily.Default),
+    headlineLarge = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold),
+    headlineMedium = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold),
+    headlineSmall = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold),
+    titleLarge = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold),
+    titleMedium = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold),
+    titleSmall = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold),
+    bodyLarge = TextStyle(fontFamily = FontFamily.Default),
+    bodyMedium = TextStyle(fontFamily = FontFamily.Default),
+    bodySmall = TextStyle(fontFamily = FontFamily.Default),
+    labelLarge = TextStyle(fontFamily = FontFamily.Default),
+    labelMedium = TextStyle(fontFamily = FontFamily.Default),
+    labelSmall = TextStyle(fontFamily = FontFamily.Default)
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,19 +69,56 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val container = (application as BarcodeApp).container
         setContent {
-            MaterialTheme(
-                colorScheme = darkColorScheme(
+            val settings by container.settings.state.collectAsStateWithLifecycle()
+            val isDark = when (settings.themeMode) {
+                AppThemeMode.DARK -> true
+                AppThemeMode.LIGHT -> false
+                AppThemeMode.SYSTEM -> isSystemInDarkTheme()
+            }
+
+            val colorScheme = if (isDark) {
+                darkColorScheme(
                     primary = Color(0xFF60A5FA),
-                    onPrimary = Color(0xFF082548),
+                    onPrimary = Color(0xFF000000),
                     primaryContainer = Color(0xFF1E3A5F),
                     onPrimaryContainer = Color(0xFFD6E9FF),
                     secondary = Color(0xFF93C5FD),
-                    onSecondary = Color(0xFF102A43),
+                    onSecondary = Color(0xFF000000),
                     secondaryContainer = Color(0xFF1D4ED8),
                     onSecondaryContainer = Color(0xFFDBEAFE),
-                    tertiary = Color(0xFF7DD3FC),
-                    onTertiary = Color(0xFF082F49)
+                    background = Color(0xFF000000),
+                    onBackground = Color(0xFFF8FAFC),
+                    surface = Color(0xFF0F172A),
+                    onSurface = Color(0xFFF8FAFC),
+                    surfaceVariant = Color(0xFF1E293B),
+                    onSurfaceVariant = Color(0xFF94A3B8),
+                    outline = Color(0xFF334155),
+                    outlineVariant = Color(0xFF1E293B)
                 )
+            } else {
+                lightColorScheme(
+                    primary = Color(0xFF2563EB),
+                    onPrimary = Color(0xFFFFFFFF),
+                    primaryContainer = Color(0xFFDBEAFE),
+                    onPrimaryContainer = Color(0xFF1E40AF),
+                    secondary = Color(0xFF3B82F6),
+                    onSecondary = Color(0xFFFFFFFF),
+                    secondaryContainer = Color(0xFFBFDBFE),
+                    onSecondaryContainer = Color(0xFF1D4ED8),
+                    background = Color(0xFFF8FAFC),
+                    onBackground = Color(0xFF0F172A),
+                    surface = Color(0xFFFFFFFF),
+                    onSurface = Color(0xFF0F172A),
+                    surfaceVariant = Color(0xFFFFFFFF),
+                    onSurfaceVariant = Color(0xFF475569),
+                    outline = Color(0xFFE2E8F0),
+                    outlineVariant = Color(0xFFE2E8F0)
+                )
+            }
+
+            MaterialTheme(
+                colorScheme = colorScheme,
+                typography = modernTypography
             ) {
                 Surface(Modifier.fillMaxSize()) { AppRoot(container) }
             }
@@ -56,23 +128,72 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun AppRoot(container: AppContainer) {
-    var screen by remember { mutableStateOf<Screen>(Screen.Batches) }
-    BackHandler(enabled = screen !is Screen.Batches) { screen = Screen.Batches }
+    val isLoggedIn by container.auth.isLoggedIn.collectAsStateWithLifecycle()
+    var screen by remember { mutableStateOf<Screen>(Screen.Home) }
+
+    if (!isLoggedIn) {
+        AuthScreen(authManager = container.auth)
+        return
+    }
+
+    BackHandler(enabled = screen !is Screen.Home) {
+        screen = Screen.Home
+    }
 
     when (val s = screen) {
-        Screen.Batches -> BatchListScreen(
+        Screen.Home -> HomeScreen(
             container = container,
-            onScan = { id -> screen = Screen.Scan(id, System.nanoTime()) }
+            authManager = container.auth,
+            onStartScan = { batchId: Long -> screen = Screen.Scan(batchId, System.nanoTime()) },
+            onNavigateToOrderSearch = { screen = Screen.OrderSearch },
+            onOpenHistory = { screen = Screen.History },
+            onOpenSettings = { screen = Screen.Settings }
+        )
+        Screen.OrderSearch -> OrderSearchScreen(
+            container = container,
+            onBack = { screen = Screen.Home },
+            onStartScan = { batchId: Long -> screen = Screen.Scan(batchId, System.nanoTime()) }
         )
         is Screen.Scan -> ScanScreen(
             container = container,
             batchId = s.batchId,
             sessionToken = s.token,
-            onBack = { screen = Screen.Batches }
+            onBack = { screen = Screen.Home },
+            onReceived = { summary -> screen = Screen.Summary(summary) }
         )
         is Screen.Summary -> SummaryScreen(
+            container = container,
             summary = s.summary,
-            onDone = { screen = Screen.Batches }
+            onDone = { screen = Screen.Home },
+            onNotifyShipper = { sessionId, name, company, msg ->
+                screen = Screen.MessageComposer(sessionId, name, company, msg)
+            },
+            onBack = { screen = Screen.Home }
+        )
+        Screen.History -> ScanHistoryScreen(
+            container = container,
+            onBack = { screen = Screen.Home },
+            onSelectSession = { sessionId ->
+                container.appScope.launch {
+                    val summary = container.repo.getSessionSummary(sessionId)
+                    if (summary != null) {
+                        screen = Screen.Summary(summary)
+                    }
+                }
+            }
+        )
+        Screen.Settings -> SettingsScreen(
+            container = container,
+            onBack = { screen = Screen.Home }
+        )
+        is Screen.MessageComposer -> MessageComposerScreen(
+            container = container,
+            sessionId = s.sessionId,
+            shipperName = s.shipperName,
+            shipperCompany = s.shipperCompany,
+            initialMessage = s.initialMessage,
+            onBack = { screen = Screen.Home },
+            onSent = { screen = Screen.Home }
         )
     }
 }

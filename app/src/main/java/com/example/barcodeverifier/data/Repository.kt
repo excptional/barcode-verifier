@@ -8,13 +8,19 @@ import java.io.InputStream
 class EventRow(val value: String, val status: String, val timestamp: Long)
 
 class SessionSummary(
+    val sessionId: Long = 0,
+    val batchId: Long,
     val batchName: String,
+    val orderId: String?,
+    val shipperName: String?,
+    val shipperCompany: String?,
     val startedAt: Long,
     val endedAt: Long,
     val verified: Int,
     val invalid: Int,
     val duplicate: Int,
     val expired: Int,
+    val totalExpected: Int,
     val events: List<EventRow>
 ) {
     fun toCsv(): String {
@@ -30,6 +36,8 @@ class SessionSummary(
 class Repository(private val db: AppDatabase) {
     private val dao get() = db.dao()
     val batches = dao.batches()
+    val sessions = dao.sessions()
+    val messages = dao.messages()
 
     suspend fun batch(id: Long) = dao.batch(id)
     suspend fun codes(batchId: Long): List<String> = dao.codes(batchId)
@@ -88,12 +96,71 @@ class Repository(private val db: AppDatabase) {
         }
     }
 
-    suspend fun saveSession(batchId: Long, summary: SessionSummary) = withContext(Dispatchers.IO) {
+    suspend fun deleteSession(sessionId: Long) = withContext(Dispatchers.IO) {
         db.withTransaction {
-            val sid = dao.insertSession(SessionEntity(batchId = batchId, startedAt = summary.startedAt, endedAt = summary.endedAt))
+            dao.deleteEventsForSession(sessionId)
+            dao.deleteMessagesForSession(sessionId)
+            dao.deleteSessionRecord(sessionId)
+        }
+    }
+
+    suspend fun saveSession(batchId: Long, summary: SessionSummary): Long = withContext(Dispatchers.IO) {
+        db.withTransaction {
+            val sid = dao.insertSession(
+                SessionEntity(
+                    batchId = batchId,
+                    orderId = summary.orderId,
+                    shipperName = summary.shipperName,
+                    shipperCompany = summary.shipperCompany,
+                    receivedCount = summary.verified,
+                    totalCount = summary.totalExpected,
+                    startedAt = summary.startedAt,
+                    endedAt = summary.endedAt
+                )
+            )
             for (chunk in summary.events.chunked(2000)) {
                 dao.insertEvents(chunk.map { ScanEventEntity(sessionId = sid, value = it.value, status = it.status, timestamp = it.timestamp) })
             }
+            sid
         }
+    }
+
+    suspend fun saveMessage(sessionId: Long, shipperName: String, shipperCompany: String, body: String) = withContext(Dispatchers.IO) {
+        dao.insertMessage(
+            MessageEntity(
+                sessionId = sessionId,
+                shipperName = shipperName,
+                shipperCompany = shipperCompany,
+                messageBody = body,
+                sentAt = System.currentTimeMillis()
+            )
+        )
+    }
+
+    suspend fun getSessionSummary(sessionId: Long): SessionSummary? = withContext(Dispatchers.IO) {
+        val s = dao.session(sessionId) ?: return@withContext null
+        val b = dao.batch(s.batchId)
+        val events = dao.eventsForSession(sessionId)
+        val eventRows = events.map { EventRow(it.value, it.status, it.timestamp) }
+        val verified = eventRows.count { it.status == "VERIFIED" }
+        val invalid = eventRows.count { it.status == "INVALID" }
+        val duplicate = eventRows.count { it.status == "DUPLICATE" }
+        val expired = eventRows.count { it.status == "EXPIRED" }
+        SessionSummary(
+            sessionId = s.id,
+            batchId = s.batchId,
+            batchName = b?.name ?: "Batch ${s.batchId}",
+            orderId = s.orderId,
+            shipperName = s.shipperName,
+            shipperCompany = s.shipperCompany,
+            startedAt = s.startedAt,
+            endedAt = s.endedAt ?: s.startedAt,
+            verified = verified,
+            invalid = invalid,
+            duplicate = duplicate,
+            expired = expired,
+            totalExpected = s.totalCount,
+            events = eventRows
+        )
     }
 }

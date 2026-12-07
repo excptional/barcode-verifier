@@ -359,7 +359,7 @@ fun BatchListScreen(container: AppContainer, onScan: (Long) -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun BatchEditorScreen(
+internal fun BatchEditorScreen(
     isEditing: Boolean,
     name: String,
     codes: String,

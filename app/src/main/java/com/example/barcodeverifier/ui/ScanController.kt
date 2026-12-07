@@ -7,6 +7,7 @@ import com.example.barcodeverifier.camera.Feedback
 import com.example.barcodeverifier.camera.FrameDiagnostics
 import com.example.barcodeverifier.camera.MotionMonitor
 import com.example.barcodeverifier.data.EventRow
+import com.example.barcodeverifier.data.OrderLoader
 import com.example.barcodeverifier.data.SessionSummary
 import com.example.barcodeverifier.domain.*
 import kotlinx.coroutines.Dispatchers
@@ -263,14 +264,21 @@ class ScanController(private val container: AppContainer, private val batchId: L
     /** Builds the summary and saves the session in the background (survives leaving the screen). */
     fun finish(): SessionSummary {
         val summary = synchronized(lock) {
+            val sampleOrder = OrderLoader.loadOrders(container.app)
+                .firstOrNull { batchName.contains(it.orderId, ignoreCase = true) }
             SessionSummary(
+                batchId = batchId,
                 batchName = batchName.ifEmpty { "Batch $batchId" },
+                orderId = sampleOrder?.orderId,
+                shipperName = sampleOrder?.shipper?.name,
+                shipperCompany = sampleOrder?.shipper?.company,
                 startedAt = startedAt,
                 endedAt = System.currentTimeMillis(),
                 verified = counts[Status.VERIFIED.ordinal],
                 invalid = counts[Status.INVALID.ordinal],
                 duplicate = counts[Status.DUPLICATE.ordinal],
                 expired = counts[Status.EXPIRED.ordinal],
+                totalExpected = sampleOrder?.boxes?.size ?: counts[Status.VERIFIED.ordinal],
                 events = events.toList()
             ).also {
                 val elapsed = (SystemClock.elapsedRealtime() - sessionStartElapsed).coerceAtLeast(1L)

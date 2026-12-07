@@ -2,6 +2,7 @@ package com.example.barcodeverifier.camera
 
 import android.graphics.Matrix
 import android.os.SystemClock
+import android.util.Log
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.view.CameraController
@@ -59,7 +60,12 @@ class BarcodeFrameAnalyzer(
         executor
     ) { result ->
         val elapsed = (SystemClock.elapsedRealtimeNanos() - frameStartedAt) / 1_000_000
+        val throwable = result.getThrowable(scanner)
+        if (throwable != null) {
+            Log.e("BarcodeFrameAnalyzer", "ML Kit scanner error", throwable)
+        }
         val list = result.getValue(scanner).orEmpty()
+        Log.d("BarcodeFrameAnalyzer", "MlKitAnalyzer result: found ${list.size} barcodes in ${elapsed}ms")
         val out = ArrayList<RawDetection>(list.size)
         var potentialCount = 0
         var linearPpm: Float? = null
@@ -129,7 +135,9 @@ class BarcodeFrameAnalyzer(
         frameHeight = image.height
         frameRotation = image.imageInfo.rotationDegrees
         frameNumber++
-        // Quality sampling is deliberately sparse; barcode decoding always sees every frame.
+        if (frameNumber % 30 == 0) {
+            Log.d("BarcodeFrameAnalyzer", "Analyzing frame #$frameNumber: ${image.width}x${image.height}")
+        }
         if (frameNumber % QUALITY_SAMPLE_EVERY == 1) quality = FrameQualityAnalyzer.compute(image)
         frameStartedAt = SystemClock.elapsedRealtimeNanos()
         inner.analyze(image)

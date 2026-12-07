@@ -11,6 +11,12 @@ enum class ScanQuality(val label: String, val width: Int, val height: Int) {
     MAX("Max (up to 4K)", 3840, 2160)
 }
 
+enum class AppThemeMode(val label: String) {
+    SYSTEM("System Default"),
+    LIGHT("Light Theme"),
+    DARK("Mat Black (Dark)")
+}
+
 data class SettingsState(
     val bySerial: Boolean = true,
     val sound: Boolean = true,
@@ -18,7 +24,8 @@ data class SettingsState(
     val showLabels: Boolean = false,
     val debug: Boolean = false,
     val scanQuality: ScanQuality = ScanQuality.STANDARD,
-    val allFormats: Boolean = true
+    val allFormats: Boolean = true,
+    val themeMode: AppThemeMode = AppThemeMode.DARK
 )
 
 class Settings(context: Context) {
@@ -33,7 +40,10 @@ class Settings(context: Context) {
             scanQuality = runCatching {
                 ScanQuality.valueOf(prefs.getString("scanQualityBaseline", ScanQuality.STANDARD.name)!!)
             }.getOrDefault(ScanQuality.HIGH),
-            allFormats = prefs.getBoolean("allFormatsBaseline", true)
+            allFormats = prefs.getBoolean("allFormatsBaseline", true),
+            themeMode = runCatching {
+                AppThemeMode.valueOf(prefs.getString("themeMode", AppThemeMode.DARK.name)!!)
+            }.getOrDefault(AppThemeMode.DARK)
         )
     )
     val state: StateFlow<SettingsState> = _state.asStateFlow()
@@ -46,6 +56,8 @@ class Settings(context: Context) {
             .putBoolean("haptics", s.haptics).putBoolean("showLabels", s.showLabels)
             .putBoolean("debug", s.debug)
             .putString("scanQualityBaseline", s.scanQuality.name)
-            .putBoolean("allFormatsBaseline", s.allFormats).apply()
+            .putBoolean("allFormatsBaseline", s.allFormats)
+            .putString("themeMode", s.themeMode.name)
+            .apply()
     }
 }

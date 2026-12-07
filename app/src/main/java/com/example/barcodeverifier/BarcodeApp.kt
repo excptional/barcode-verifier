@@ -11,9 +11,12 @@ import kotlinx.coroutines.SupervisorJob
 
 /** Simple manual dependency container (no DI framework needed at this size). */
 class AppContainer(val app: Application) {
-    val db: AppDatabase = Room.databaseBuilder(app, AppDatabase::class.java, "barcode.db").build()
+    val db: AppDatabase = Room.databaseBuilder(app, AppDatabase::class.java, "barcode.db")
+        .fallbackToDestructiveMigration()
+        .build()
     val repo = Repository(db)
     val settings = Settings(app)
+    val auth = com.example.barcodeverifier.data.AuthManager(app)
     /** For work that must outlive a screen, e.g. saving a finished session. */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 }

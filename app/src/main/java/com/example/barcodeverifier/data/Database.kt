@@ -22,10 +22,15 @@ data class BatchEntity(
 @Entity(tableName = "valid_codes", primaryKeys = ["batchId", "value"], indices = [Index("batchId")])
 data class ValidCodeEntity(val batchId: Long, val value: String)
 
-@Entity(tableName = "sessions")
+@Entity(tableName = "sessions", indices = [Index("batchId")])
 data class SessionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val batchId: Long,
+    val orderId: String? = null,
+    val shipperName: String? = null,
+    val shipperCompany: String? = null,
+    val receivedCount: Int = 0,
+    val totalCount: Int = 0,
     val startedAt: Long,
     val endedAt: Long?
 )
@@ -37,6 +42,16 @@ data class ScanEventEntity(
     val value: String,
     val status: String,
     val timestamp: Long
+)
+
+@Entity(tableName = "messages", indices = [Index("sessionId")])
+data class MessageEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sessionId: Long,
+    val shipperName: String,
+    val shipperCompany: String,
+    val messageBody: String,
+    val sentAt: Long
 )
 
 @Dao
@@ -68,16 +83,40 @@ interface BarcodeDao {
     @Query("DELETE FROM valid_codes WHERE batchId = :id")
     suspend fun deleteCodes(id: Long)
 
+    @Query("DELETE FROM sessions WHERE id = :id")
+    suspend fun deleteSessionRecord(id: Long)
+
+    @Query("DELETE FROM scan_events WHERE sessionId = :sessionId")
+    suspend fun deleteEventsForSession(sessionId: Long)
+
+    @Query("DELETE FROM messages WHERE sessionId = :sessionId")
+    suspend fun deleteMessagesForSession(sessionId: Long)
+
     @Insert
     suspend fun insertSession(s: SessionEntity): Long
 
     @Insert
     suspend fun insertEvents(list: List<ScanEventEntity>)
+
+    @Query("SELECT * FROM sessions ORDER BY startedAt DESC")
+    fun sessions(): Flow<List<SessionEntity>>
+
+    @Query("SELECT * FROM sessions WHERE id = :id")
+    suspend fun session(id: Long): SessionEntity?
+
+    @Query("SELECT * FROM scan_events WHERE sessionId = :sessionId")
+    suspend fun eventsForSession(sessionId: Long): List<ScanEventEntity>
+
+    @Insert
+    suspend fun insertMessage(m: MessageEntity): Long
+
+    @Query("SELECT * FROM messages ORDER BY sentAt DESC")
+    fun messages(): Flow<List<MessageEntity>>
 }
 
 @Database(
-    entities = [BatchEntity::class, ValidCodeEntity::class, SessionEntity::class, ScanEventEntity::class],
-    version = 1,
+    entities = [BatchEntity::class, ValidCodeEntity::class, SessionEntity::class, ScanEventEntity::class, MessageEntity::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
