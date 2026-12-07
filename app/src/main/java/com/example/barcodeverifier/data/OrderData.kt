@@ -13,7 +13,11 @@ data class PlacementInfo(
 ) {
     val formatted: String
         get() = buildString {
-            if (!aisle.isNullOrBlank()) append("Aisle: $aisle")
+            if (!floor.isNullOrBlank()) append("Floor: $floor")
+            if (!aisle.isNullOrBlank()) {
+                if (isNotEmpty()) append(" · ")
+                append("Aisle: $aisle")
+            }
             if (!shelf.isNullOrBlank()) {
                 if (isNotEmpty()) append(" · ")
                 append("Shelf: $shelf")

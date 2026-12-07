@@ -66,20 +66,7 @@ fun OverlayCanvas(
 
             val boxInfo = productMap[t.raw]
             val productName = boxInfo?.product?.name ?: if (t.raw.length > 14) t.raw.take(14) + "…" else t.raw
-            val placement = boxInfo?.product?.placement
-            val placementStr = buildString {
-                if (placement != null) {
-                    if (!placement.aisle.isNullOrBlank()) append("Aisle: ${placement.aisle}")
-                    if (!placement.shelf.isNullOrBlank()) {
-                        if (isNotEmpty()) append(" · ")
-                        append("Shelf: ${placement.shelf}")
-                    }
-                    if (!placement.bin.isNullOrBlank()) {
-                        if (isNotEmpty()) append(" · ")
-                        append("Bin: ${placement.bin}")
-                    }
-                }
-            }.trim().ifEmpty { "Code: ${t.raw}" }
+            val placementStr = boxInfo?.product?.placement?.formatted ?: "Code: ${t.raw}"
 
             if (showLabels || boxInfo != null) {
                 val titleLayout = measurer.measure(
