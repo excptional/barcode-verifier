@@ -134,7 +134,14 @@ class ScanController(private val container: AppContainer, private val batchId: L
         synchronized(lock) {
             if (closed) return
             val v = verifier ?: return
-            val out = ArrayList<StatusDetection>(dets.size)
+            val visibleDets = if (viewW > 0f && viewH > 0f) {
+                dets.filter { detection ->
+                    val centerX = Geometry.centerX(detection.corners)
+                    val centerY = Geometry.centerY(detection.corners)
+                    centerX in 0f..viewW && centerY in 0f..viewH
+                }
+            } else dets
+            val out = ArrayList<StatusDetection>(visibleDets.size)
 
             // Clean up stale instances older than 1 second
             val instIt = instanceTracker.values.iterator()
@@ -145,7 +152,7 @@ class ScanController(private val container: AppContainer, private val batchId: L
             }
 
             // Group by raw value to handle multiple identical barcodes stably across frames
-            for ((raw, group) in dets.groupBy { it.raw }) {
+            for ((raw, group) in visibleDets.groupBy { it.raw }) {
                 val verdict = v.evaluate(raw)
                 val activeInstances = instanceTracker.getOrPut(raw) { ArrayList() }
                 
@@ -208,10 +215,10 @@ class ScanController(private val container: AppContainer, private val batchId: L
                 }
             }
 
-            if (dets.isNotEmpty()) {
+            if (visibleDets.isNotEmpty()) {
                 lastAnyCodeMs = now
                 if (firstDecodeElapsed == null) firstDecodeElapsed = now
-                dets.forEach { firstSeen.putIfAbsent(it.raw, now) }
+                visibleDets.forEach { firstSeen.putIfAbsent(it.raw, now) }
             }
             val tracked = tracker.update(out, now)
 
@@ -219,7 +226,7 @@ class ScanController(private val container: AppContainer, private val batchId: L
                 HintInput(
                     viewW = viewW,
                     viewH = viewH,
-                    codes = dets.map { it.corners },
+                    codes = visibleDets.map { it.corners },
                     quality = quality,
                     gyroRadPerSec = motion.magnitude,
                     candidateCount = candidateCount,
@@ -235,7 +242,7 @@ class ScanController(private val container: AppContainer, private val batchId: L
             }
 
             val counters = Counters(
-                detected = dets.size,
+                detected = visibleDets.size,
                 verified = counts[Status.VERIFIED.ordinal],
                 invalid = counts[Status.INVALID.ordinal],
                 duplicate = counts[Status.DUPLICATE.ordinal],

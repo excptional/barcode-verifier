@@ -28,12 +28,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -42,9 +42,8 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -74,8 +73,6 @@ import com.example.barcodeverifier.AppContainer
 import com.example.barcodeverifier.camera.BarcodeFrameAnalyzer
 import com.example.barcodeverifier.data.OrderLoader
 import com.example.barcodeverifier.data.ScanQuality
-import com.example.barcodeverifier.domain.Hint
-import com.example.barcodeverifier.domain.Status
 import java.util.concurrent.Executors
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
@@ -164,8 +161,6 @@ private fun ScanContent(
             controller.onFrame(d, q, c, metrics)
         }
     }
-    var torch by remember { mutableStateOf(false) }
-    var zoom by remember { mutableStateOf(1f) }
     var showScanStats by remember { mutableStateOf(false) }
 
     // Load order product/placement mapping for badges
@@ -207,14 +202,9 @@ private fun ScanContent(
         }
     }
     LaunchedEffect(controller) { controller.load() }
-    LaunchedEffect(torch) { camera.enableTorch(torch) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        // Camera View & Floating Top Suggestion Banner
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+        // Keep the preview physically above the controls so the panel never overlays the camera view.
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -224,8 +214,8 @@ private fun ScanContent(
             AndroidView(
                 factory = { c ->
                     PreviewView(c).apply {
-                        scaleType = PreviewView.ScaleType.FILL_CENTER
                         this.controller = camera
+                        scaleType = PreviewView.ScaleType.FILL_CENTER
                     }
                 },
                 modifier = Modifier.fillMaxSize().onSizeChanged {
@@ -235,21 +225,39 @@ private fun ScanContent(
 
             OverlayCanvas(ui.tracked, settings.showLabels, productMap)
 
-            // Floating Top Suggestion Banner with ample top margin
-            Card(
+            IconButton(
+                onClick = onBack,
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
+                    .align(Alignment.TopStart)
                     .statusBarsPadding()
-                    .padding(top = 16.dp, start = 16.dp, end = 16.dp)
-                    .fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                    .padding(12.dp)
+                    .size(48.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color.White
+                )
+            }
+
+            if (ui.loadError != null) {
+                CenterMessage("Could not load batch: ${ui.loadError}")
+            }
+        }
+
+        Surface(
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 8.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -257,7 +265,7 @@ private fun ScanContent(
                         imageVector = Icons.Default.Info,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(26.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         val hint = ui.hint
@@ -266,16 +274,8 @@ private fun ScanContent(
                                 text = hint.text,
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 3
+                                maxLines = 2
                             )
-                            if (hint == Hint.TOO_DARK && !torch) {
-                                Text(
-                                    text = "Tap to enable camera torch",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2
-                                )
-                            }
                         } else if (ui.ready) {
                             Text(
                                 text = "Scanning: ${ui.batchName}",
@@ -286,110 +286,33 @@ private fun ScanContent(
                             Text(
                                 text = "Point camera at shipment barcodes",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         } else {
                             Text(
                                 text = "Preparing camera scanner...",
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 2
-                            )
-                        }
-                    }
-
-                    if (ui.hint == Hint.TOO_DARK && !torch) {
-                        Button(
-                            onClick = { torch = true },
-                            shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                        ) {
-                            Text("Torch On", style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                }
-            }
-
-            if (ui.loadError != null) {
-                CenterMessage("Could not load batch: ${ui.loadError}")
-            }
-        }
-
-        // Non-floating Bottom Control Panel (Docked at bottom taking complete width)
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            shadowElevation = 16.dp
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Zoom selector pills
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    listOf(1f, 2f, 3f).forEach { ratio ->
-                        OutlinedButton(
-                            onClick = { zoom = ratio; camera.setZoomRatio(ratio) },
-                            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-                            shape = RoundedCornerShape(10.dp),
-                            contentPadding = PaddingValues(vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = "${ratio.toInt()}× Zoom",
-                                color = if (zoom == ratio) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
                 }
 
-                // Action Buttons
-                Row(
+                Button(
+                    onClick = {
+                        val summary = controller.finish()
+                        controller.close()
+                        onReceived(summary)
+                    },
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    shape = RoundedCornerShape(16.dp),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 1.dp),
+                    enabled = ui.ready,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                    contentPadding = PaddingValues(vertical = 16.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = onBack,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(14.dp),
-                        contentPadding = PaddingValues(vertical = 14.dp)
-                    ) {
-                        Text("Return", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                    }
-
-                    OutlinedButton(
-                        onClick = { torch = !torch },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(14.dp),
-                        contentPadding = PaddingValues(vertical = 14.dp)
-                    ) {
-                        Text(if (torch) "Torch Off" else "Torch On", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
-                    }
-
-                    Button(
-                        onClick = {
-                            val summary = controller.finish()
-                            controller.close()
-                            onReceived(summary)
-                        },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(14.dp),
-                        enabled = ui.ready,
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                        contentPadding = PaddingValues(vertical = 14.dp)
-                    ) {
-                        Text("Received", fontWeight = FontWeight.Bold)
-                    }
+                    Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(20.dp).padding(end = 6.dp))
+                    Text("Finish receiving", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
                 }
             }
         }

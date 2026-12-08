@@ -1,51 +1,32 @@
-# BarcodeVerifier — Warehouse Order Verification System
+# Halfords Barcode Verifier
 
-**Live multi-barcode verification and order management for Android.** Point the phone at a batch of warehouse products. Every barcode visible in the camera feed is decoded, verified against expected order items, and marked **on the barcode itself** with a green tick, red cross, or warning badge displaying **Product Name and Placement Details (Aisle, Shelf, Bin)**.
+An Android warehouse tool for checking incoming orders against expected barcode lists. Scan labels with the camera, review verification results, and keep a local history of completed sessions.
 
----
+## How it works
 
-## Major Feature Overhaul & Redesign Highlights
+1. Sign in or create an employee account.
+2. Search for an order ID, such as `ORD-1001`.
+3. Start a live camera scan. Detected barcodes are checked against the order and shown with a status overlay. When available, overlays include the product name and storage placement.
+4. Finish receiving to review received and missing items in the session summary.
 
-1. **Authentication System (Login & Register)**:
-   - Secure authentication flow requiring Employee ID, Name, Email, and Password registration or Login before accessing the Home screen.
-   - **Show/Hide Password Feature**: Toggle visibility button on all password input fields.
-   - **Keyboard Navigation**: `Next` action on intermediate fields and `Go`/`Done` on final action buttons.
-   - Persistent session state maintained via SharedPreferences.
+## Features
 
-2. **JSON Order Asset Loading**:
-   - Integrated `orders_sample.json` into app assets (`app/src/main/assets/orders_sample.json`), providing rich order datasets with shipper details, box numbers, product names, categories, and exact storage placement (Aisle, Shelf, Bin, Store Section).
+- **Order lookup:** Searches the bundled `orders_sample.json` data for shipment and shipper details.
+- **Live barcode verification:** Uses CameraX and ML Kit to scan supported barcode formats on device.
+- **Scanner layout:** The camera preview occupies the area above a solid, docked control panel. Detection results outside the visible preview area are ignored.
+- **Session summaries:** Shows received and missing items, completion progress, and an option to prepare a shipper message from the missing-item list.
+- **Scan history:** Stores completed scan sessions locally and lets users review or delete them.
+- **Home KPIs:** Displays completed scans, total sessions, verified items, and the overall completion rate.
+- **Settings:** Offers system, light, and dark themes; scan quality and barcode matching options; sound, vibration, label, and debug preferences.
+- **Local persistence:** Uses Room for batches, scan sessions, and saved messages. Account session state is kept in SharedPreferences.
 
-3. **Home Screen & Order ID Search**:
-   - Home screen featuring user profile info, "Start Scan" search action, and Batch Library with batch deletion.
-   - Order ID search screen supporting instant lookup (e.g. `ORD-1001`, `ORD-1002`).
+## Visual design
 
-4. **Scan Screen UI & Layout**:
-   - **Floating Top Suggestion Banner**: Positioned at the top with generous margins below the status bar so hints and suggestions never get cut off.
-   - **Docked Bottom Control Panel**: Non-floating solid bottom panel taking complete screen width with zoom controls and actions (**Return**, **Torch**, **Received**).
-   - **Overlay Badges**: Professional badges drawn directly on detected barcode bounding boxes showing **Product Name** and **Placement Details (Aisle, Shelf, Bin)**.
+The interface uses white and charcoal surfaces with grayscale tones that adapt to the selected theme. Orange is reserved for limited accents. Headings use a restrained type scale, and the scanner controls remain fixed below the camera preview.
 
-5. **Session Summary, Received vs Missing, & Scan History**:
-   - **Summary Screen**: Tracks received vs missing items, omitting raw barcode IDs and missing item placements.
-   - **Scan History**: Completed sessions stored in Room database with deletion support.
+## Technology
 
-6. **Notify to Shipper Feature**:
-   - Integrated **"Notify to Shipper"** message composer with auto-populated shipper details and pre-filled missing item lists.
-
-7. **Dedicated Full-Page Settings (`SettingsScreen`)**:
-   - Replaced settings dialog with a dedicated full-page settings screen.
-   - **App Theme Selection**: Support for **System Default**, **Light Theme**, and **Mat Black (Dark)**.
-   - Scan quality settings, debug overlay options, and secure **Log Out** with confirmation dialog.
-
-8. **Modern Material 3 UI Styling**:
-   - Clean system sans-serif typography (`FontFamily.Default`).
-   - Sleek `12.dp` rounded corners across cards and inputs.
-   - **Zero Shadows & Thin Outlines**: All drop shadows removed (`elevation = 0.dp`) and replaced with crisp thin outline borders (`BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)`).
-
----
-
-## Technology Stack
-
-- **Kotlin** & **Jetpack Compose** (Material 3)
-- **CameraX** & **ML Kit Barcode Scanning** (bundled offline model)
-- **Room Database** (local persistence for batches, sessions, and messages)
-- **Coroutines & Flow** for asynchronous operations
+- Kotlin and Jetpack Compose with Material 3
+- CameraX and ML Kit Barcode Scanning
+- Room
+- Coroutines and Flow

@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.barcodeverifier.AppContainer
@@ -57,10 +58,12 @@ fun SummaryScreen(
 
     // Load order & boxes to determine received vs missing
     val order = remember(summary.batchName) {
-        OrderLoader.loadOrders(ctx).firstOrNull { summary.batchName.contains(it.orderId, ignoreCase = true) }
+        OrderLoader.loadOrders(ctx)
+            .firstOrNull { summary.batchName.contains(it.orderId, ignoreCase = true) }
     }
     val shipperName = summary.shipperName ?: order?.shipper?.name ?: "Priya Nair"
-    val shipperCompany = summary.shipperCompany ?: order?.shipper?.company ?: "Deccan Packaging Supplies"
+    val shipperCompany =
+        summary.shipperCompany ?: order?.shipper?.company ?: "Deccan Packaging Supplies"
     val orderIdStr = summary.orderId ?: order?.orderId ?: "ORD-BATCH"
 
     val allExpectedBoxes = order?.boxes ?: emptyList()
@@ -109,7 +112,7 @@ fun SummaryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Session Summary & Verification") },
+                title = { Text("Scan summary", style = MaterialTheme.typography.titleMedium) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -119,7 +122,9 @@ fun SummaryScreen(
         }
     ) { innerPadding ->
         LazyColumn(
-            Modifier.fillMaxSize().padding(innerPadding),
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -128,24 +133,51 @@ fun SummaryScreen(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
                 ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(summary.batchName, style = MaterialTheme.typography.titleLarge)
-                        Text("Order ID: $orderIdStr · Shipper: $shipperName ($shipperCompany)", style = MaterialTheme.typography.bodyMedium)
+                    Column(
+                        Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            summary.batchName,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "Order ID: $orderIdStr · Shipper: $shipperName ($shipperCompany)",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
 
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("Received: $receivedCount / $totalCount items", style = MaterialTheme.typography.titleMedium)
-                                Text("${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleMedium)
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    "Received: $receivedCount / $totalCount items",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Text(
+                                    "${(progress * 100).toInt()}%",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
                             }
                             LinearProgressIndicator(
                                 progress = { progress },
-                                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp),
+                                color = MaterialTheme.colorScheme.tertiary
                             )
                         }
 
                         Button(
                             onClick = {
-                                onNotifyShipper(summary.sessionId, shipperName, shipperCompany, missingMessageText)
+                                onNotifyShipper(
+                                    summary.sessionId,
+                                    shipperName,
+                                    shipperCompany,
+                                    missingMessageText
+                                )
                             },
                             modifier = Modifier.fillMaxWidth(),
                             enabled = missingItems.isNotEmpty() || totalCount > 0
@@ -157,7 +189,10 @@ fun SummaryScreen(
             }
 
             item {
-                Text("Received Items (${itemRows.count { it.isReceived }})", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Received Items (${itemRows.count { it.isReceived }})",
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
 
             items(itemRows.filter { it.isReceived }) { item ->
@@ -170,17 +205,31 @@ fun SummaryScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = "Received", tint = MaterialTheme.colorScheme.primary)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Icon(
+                            Icons.Default.CheckCircle,
+                            contentDescription = "Received",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Column(
+                            Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
                             Text(item.productName, style = MaterialTheme.typography.titleSmall)
-                            Text("Placement: ${item.placement}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                "Placement: ${item.placement}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
             }
 
             item {
-                Text("Missing Items (${missingItems.size})", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Missing Items (${missingItems.size})",
+                    style = MaterialTheme.typography.titleMedium
+                )
             }
 
             if (missingItems.isEmpty()) {
@@ -189,22 +238,37 @@ fun SummaryScreen(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
                     ) {
-                        Text("All items successfully received!", modifier = Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            "All items successfully received!",
+                            modifier = Modifier.padding(16.dp),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
                 }
             } else {
                 items(missingItems) { item ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f))
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer.copy(
+                                alpha = 0.3f
+                            )
+                        )
                     ) {
                         Row(
                             Modifier.padding(14.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.Warning, contentDescription = "Missing", tint = MaterialTheme.colorScheme.error)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Icon(
+                                Icons.Default.Warning,
+                                contentDescription = "Missing",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                            Column(
+                                Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
                                 Text(item.productName, style = MaterialTheme.typography.titleSmall)
                             }
                         }
@@ -213,7 +277,12 @@ fun SummaryScreen(
             }
 
             item {
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.End
+                ) {
                     OutlinedButton(onClick = onDone) { Text("Done / Return Home") }
                 }
             }

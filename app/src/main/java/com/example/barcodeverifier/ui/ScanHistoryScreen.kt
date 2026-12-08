@@ -67,7 +67,7 @@ fun ScanHistoryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Scan History & Sessions", fontWeight = FontWeight.Bold) },
+                title = { Text("Scan History & Sessions", style = MaterialTheme.typography.titleMedium) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -111,7 +111,7 @@ fun ScanHistoryScreen(
                 items(sessions, key = { it.id }) { s ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
@@ -174,7 +174,7 @@ fun ScanHistoryScreen(
 
                                 Button(
                                     onClick = { onSelectSession(s.id) },
-                                    shape = RoundedCornerShape(6.dp),
+                                    shape = RoundedCornerShape(20.dp),
                                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                                 ) {
@@ -208,7 +208,7 @@ fun ScanHistoryScreen(
                             }
                         }
                     },
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(20.dp),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {

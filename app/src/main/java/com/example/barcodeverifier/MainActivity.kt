@@ -45,23 +45,22 @@ sealed interface Screen {
     data class MessageComposer(val sessionId: Long, val shipperName: String, val shipperCompany: String, val initialMessage: String) : Screen
 }
 
-private val modernTypography = Typography(
-    displayLarge = TextStyle(fontFamily = FontFamily.Default),
-    displayMedium = TextStyle(fontFamily = FontFamily.Default),
-    displaySmall = TextStyle(fontFamily = FontFamily.Default),
-    headlineLarge = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold),
-    headlineMedium = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold),
-    headlineSmall = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold),
-    titleLarge = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold),
-    titleMedium = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold),
-    titleSmall = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontFamily = FontFamily.Default),
-    bodyMedium = TextStyle(fontFamily = FontFamily.Default),
-    bodySmall = TextStyle(fontFamily = FontFamily.Default),
-    labelLarge = TextStyle(fontFamily = FontFamily.Default),
-    labelMedium = TextStyle(fontFamily = FontFamily.Default),
-    labelSmall = TextStyle(fontFamily = FontFamily.Default)
-)
+private val halfordsTypography = Typography().let { defaults ->
+    defaults.copy(
+        headlineLarge = defaults.headlineLarge.copy(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold),
+        headlineMedium = defaults.headlineMedium.copy(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold),
+        headlineSmall = defaults.headlineSmall.copy(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold),
+        titleLarge = defaults.titleLarge.copy(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold),
+        titleMedium = defaults.titleMedium.copy(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold),
+        titleSmall = defaults.titleSmall.copy(fontFamily = FontFamily.Default, fontWeight = FontWeight.SemiBold),
+        bodyLarge = defaults.bodyLarge.copy(fontFamily = FontFamily.Default),
+        bodyMedium = defaults.bodyMedium.copy(fontFamily = FontFamily.Default),
+        bodySmall = defaults.bodySmall.copy(fontFamily = FontFamily.Default),
+        labelLarge = defaults.labelLarge.copy(fontFamily = FontFamily.Default, fontWeight = FontWeight.Medium),
+        labelMedium = defaults.labelMedium.copy(fontFamily = FontFamily.Default),
+        labelSmall = defaults.labelSmall.copy(fontFamily = FontFamily.Default)
+    )
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,49 +75,54 @@ class MainActivity : ComponentActivity() {
                 AppThemeMode.SYSTEM -> isSystemInDarkTheme()
             }
 
+            // Neutral surfaces keep orange reserved for primary actions and small status accents.
             val colorScheme = if (isDark) {
                 darkColorScheme(
-                    primary = Color(0xFF60A5FA),
-                    onPrimary = Color(0xFF000000),
-                    primaryContainer = Color(0xFF1E3A5F),
-                    onPrimaryContainer = Color(0xFFD6E9FF),
-                    secondary = Color(0xFF93C5FD),
-                    onSecondary = Color(0xFF000000),
-                    secondaryContainer = Color(0xFF1D4ED8),
-                    onSecondaryContainer = Color(0xFFDBEAFE),
-                    background = Color(0xFF000000),
-                    onBackground = Color(0xFFF8FAFC),
-                    surface = Color(0xFF0F172A),
-                    onSurface = Color(0xFFF8FAFC),
-                    surfaceVariant = Color(0xFF1E293B),
-                    onSurfaceVariant = Color(0xFF94A3B8),
-                    outline = Color(0xFF334155),
-                    outlineVariant = Color(0xFF1E293B)
+                    primary = Color(0xFFF2F2F2),
+                    onPrimary = Color(0xFF171717),
+                    tertiary = Color(0xFFF29931),
+                    onTertiary = Color(0xFF24180B),
+                    primaryContainer = Color(0xFF303030),
+                    onPrimaryContainer = Color(0xFFF2F2F2),
+                    secondary = Color(0xFFC5C5C5),
+                    onSecondary = Color(0xFF202020),
+                    secondaryContainer = Color(0xFF353535),
+                    onSecondaryContainer = Color(0xFFE8E8E8),
+                    background = Color(0xFF101010),
+                    onBackground = Color(0xFFF5F5F5),
+                    surface = Color(0xFF181818),
+                    onSurface = Color(0xFFF5F5F5),
+                    surfaceVariant = Color(0xFF222222),
+                    onSurfaceVariant = Color(0xFFB8B8B8),
+                    outline = Color(0xFF484848),
+                    outlineVariant = Color(0xFF333333)
                 )
             } else {
                 lightColorScheme(
-                    primary = Color(0xFF2563EB),
+                    primary = Color(0xFF242424),
                     onPrimary = Color(0xFFFFFFFF),
-                    primaryContainer = Color(0xFFDBEAFE),
-                    onPrimaryContainer = Color(0xFF1E40AF),
-                    secondary = Color(0xFF3B82F6),
+                    tertiary = Color(0xFFF29931),
+                    onTertiary = Color(0xFF24180B),
+                    primaryContainer = Color(0xFFF1F1F1),
+                    onPrimaryContainer = Color(0xFF252525),
+                    secondary = Color(0xFF5B5B5B),
                     onSecondary = Color(0xFFFFFFFF),
-                    secondaryContainer = Color(0xFFBFDBFE),
-                    onSecondaryContainer = Color(0xFF1D4ED8),
-                    background = Color(0xFFF8FAFC),
-                    onBackground = Color(0xFF0F172A),
+                    secondaryContainer = Color(0xFFEAEAEA),
+                    onSecondaryContainer = Color(0xFF252525),
+                    background = Color(0xFFFFFFFF),
+                    onBackground = Color(0xFF202020),
                     surface = Color(0xFFFFFFFF),
-                    onSurface = Color(0xFF0F172A),
-                    surfaceVariant = Color(0xFFFFFFFF),
-                    onSurfaceVariant = Color(0xFF475569),
-                    outline = Color(0xFFE2E8F0),
-                    outlineVariant = Color(0xFFE2E8F0)
+                    onSurface = Color(0xFF202020),
+                    surfaceVariant = Color(0xFFF6F6F6),
+                    onSurfaceVariant = Color(0xFF666666),
+                    outline = Color(0xFFDADADA),
+                    outlineVariant = Color(0xFFE7E7E7)
                 )
             }
 
             MaterialTheme(
                 colorScheme = colorScheme,
-                typography = modernTypography
+                typography = halfordsTypography
             ) {
                 Surface(Modifier.fillMaxSize()) { AppRoot(container) }
             }
@@ -144,7 +148,6 @@ private fun AppRoot(container: AppContainer) {
         Screen.Home -> HomeScreen(
             container = container,
             authManager = container.auth,
-            onStartScan = { batchId: Long -> screen = Screen.Scan(batchId, System.nanoTime()) },
             onNavigateToOrderSearch = { screen = Screen.OrderSearch },
             onOpenHistory = { screen = Screen.History },
             onOpenSettings = { screen = Screen.Settings }

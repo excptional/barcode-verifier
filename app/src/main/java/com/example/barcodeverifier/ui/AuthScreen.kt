@@ -115,8 +115,8 @@ fun AuthScreen(authManager: AuthManager) {
             ) {
                 Box(
                     modifier = Modifier
-                        .size(80.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .size(88.dp)
+                        .clip(RoundedCornerShape(24.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
@@ -128,7 +128,7 @@ fun AuthScreen(authManager: AuthManager) {
                 }
 
                 Text(
-                    text = "BarcodeVerifier",
+                    text = "Halfords Barcode Verifier",
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.5.sp
@@ -145,9 +145,9 @@ fun AuthScreen(authManager: AuthManager) {
             // Main Auth Card (No shadow, thin outline)
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(24.dp),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surface
                 )
@@ -169,7 +169,7 @@ fun AuthScreen(authManager: AuthManager) {
                         tabLabels.forEachIndexed { index, label ->
                             val isSelected = selectedTab == index
                             val bgColor by animateColorAsState(
-                                targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                targetValue = if (isSelected) MaterialTheme.colorScheme.tertiary else Color.Transparent,
                                 animationSpec = tween(durationMillis = 200),
                                 label = "TabBg"
                             )
@@ -225,7 +225,7 @@ fun AuthScreen(authManager: AuthManager) {
                                     label = { Text("Employee ID") },
                                     leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                                     singleLine = true,
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                                     keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                     modifier = Modifier.fillMaxWidth()
@@ -246,7 +246,7 @@ fun AuthScreen(authManager: AuthManager) {
                                     },
                                     singleLine = true,
                                     visualTransformation = if (loginPassVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                                     keyboardActions = KeyboardActions(onDone = { handleLogin() }),
                                     modifier = Modifier.fillMaxWidth()
@@ -263,7 +263,7 @@ fun AuthScreen(authManager: AuthManager) {
 
                                 Button(
                                     onClick = { handleLogin() },
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -292,7 +292,7 @@ fun AuthScreen(authManager: AuthManager) {
                                     label = { Text("Full Name") },
                                     leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                                     singleLine = true,
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                                     keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                     modifier = Modifier.fillMaxWidth()
@@ -304,7 +304,7 @@ fun AuthScreen(authManager: AuthManager) {
                                     label = { Text("Employee ID") },
                                     leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                                     singleLine = true,
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                                     keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                     modifier = Modifier.fillMaxWidth()
@@ -316,7 +316,7 @@ fun AuthScreen(authManager: AuthManager) {
                                     label = { Text("Email Address") },
                                     leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
                                     singleLine = true,
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                                     keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                     modifier = Modifier.fillMaxWidth()
@@ -337,7 +337,7 @@ fun AuthScreen(authManager: AuthManager) {
                                     },
                                     singleLine = true,
                                     visualTransformation = if (regPassVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                                     keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                     modifier = Modifier.fillMaxWidth()
@@ -358,7 +358,7 @@ fun AuthScreen(authManager: AuthManager) {
                                     },
                                     singleLine = true,
                                     visualTransformation = if (regConfirmPassVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                                     keyboardActions = KeyboardActions(onGo = { handleRegister() }),
                                     modifier = Modifier.fillMaxWidth()
@@ -375,7 +375,7 @@ fun AuthScreen(authManager: AuthManager) {
 
                                 Button(
                                     onClick = { handleRegister() },
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(14.dp),
                                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
